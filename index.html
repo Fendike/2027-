@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>写给你的新年寄语 · 2027</title>
+<script>document.documentElement.classList.add('is-loading');</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#e6c27a;
+  --gold-hi:#fff4d6;
+  --gold-deep:#b8893f;
+  --cream:#f4ecd9;
+  --font-cn:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --font-num:"Didot","Bodoni MT","Playfair Display","Georgia","Times New Roman",serif;
+  --font-en:"Optima","Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+html{height:100%}
+body{
+  position:relative; min-height:100vh; min-height:100dvh; overflow-x:hidden; overflow-y:auto; cursor:pointer;
+  background:radial-gradient(130% 95% at 50% 24%, #131b3d 0%, #0b1026 40%, #060917 70%, #03040b 100%);
+  background-attachment:fixed;
+  color:var(--cream); font-family:var(--font-cn);
+  -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+body::before{
+  content:""; position:fixed; inset:auto 0 -30vh 0; height:70vh; z-index:0; pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 100%, rgba(230,160,70,.14), transparent 70%);
+}
+
+/* ---------- 夜空氛围 ---------- */
+.stars{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none}
+.star{
+  position:absolute; border-radius:50%; background:#fff; will-change:opacity, transform;
+  box-shadow:0 0 6px rgba(255,255,255,.75);
+  animation:twinkle var(--dur,4s) ease-in-out var(--dl,0s) infinite alternate;
+}
+@keyframes twinkle{from{opacity:.06; transform:scale(.8)} to{opacity:.8; transform:scale(1)}}
+.glow{position:fixed; z-index:0; border-radius:50%; pointer-events:none; filter:blur(90px)}
+.glow-a{
+  width:52vw; height:52vw; max-width:720px; max-height:720px;
+  top:-16vh; right:-10vw;
+  background:radial-gradient(circle, rgba(230,194,122,.16), transparent 66%);
+  animation:driftA 18s ease-in-out infinite alternate;
+}
+.glow-b{
+  width:48vw; height:48vw; max-width:660px; max-height:660px;
+  bottom:-18vh; left:-12vw;
+  background:radial-gradient(circle, rgba(92,124,226,.18), transparent 66%);
+  animation:driftB 22s ease-in-out infinite alternate;
+}
+@keyframes driftA{from{transform:translate3d(0,0,0)} to{transform:translate3d(-4vw,3vh,0)}}
+@keyframes driftB{from{transform:translate3d(0,0,0)} to{transform:translate3d(4vw,-3vh,0)}}
+
+/* ---------- 信纸 ---------- */
+.letter-wrap{
+  position:relative; z-index:2; min-height:100vh; min-height:100dvh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:clamp(16px, 2.6vh, 26px);
+  padding:clamp(40px, 7vh, 76px) 20px calc(92px + env(safe-area-inset-bottom));
+  transition:opacity 1s ease .12s, transform 1.15s cubic-bezier(.22,1,.36,1) .12s, filter 1s ease .12s;
+}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:14px;
+  font-family:var(--font-en); font-size:clamp(10px,1.2vw,12px);
+  letter-spacing:.44em; text-indent:.44em; text-transform:uppercase;
+  color:var(--gold); text-shadow:0 2px 16px rgba(0,0,0,.5);
+}
+.eyebrow::before,.eyebrow::after{content:""; width:34px; height:1px}
+.eyebrow::before{background:linear-gradient(90deg, transparent, rgba(230,194,122,.65))}
+.eyebrow::after{background:linear-gradient(90deg, rgba(230,194,122,.65), transparent)}
+
+.letter{
+  position:relative; width:min(760px, 100%);
+  padding:clamp(28px, 4.8vh, 52px) clamp(24px, 5.2vw, 66px) clamp(24px, 4vh, 44px);
+  border-radius:6px; text-align:left;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.018) 42%, rgba(255,255,255,.028)),
+    linear-gradient(180deg, rgba(18,24,50,.55), rgba(8,11,24,.62));
+  border:1px solid rgba(230,194,122,.24);
+  box-shadow:0 44px 96px -42px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,255,255,.1), 0 0 70px -34px rgba(230,194,122,.38);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.letter::before{
+  content:""; position:absolute; inset:9px; border:1px solid rgba(230,194,122,.11);
+  border-radius:3px; pointer-events:none;
+}
+.letter-top{
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  margin-bottom:clamp(16px, 2.6vh, 26px);
+}
+.letter-top span{width:clamp(34px, 7vw, 54px); height:1px; background:linear-gradient(90deg, transparent, rgba(230,194,122,.6))}
+.letter-top span:last-child{background:linear-gradient(90deg, rgba(230,194,122,.6), transparent)}
+.letter-top i{
+  width:5px; height:5px; transform:rotate(45deg); background:var(--gold);
+  box-shadow:0 0 12px rgba(230,194,122,.85);
+}
+.salute{
+  font-size:clamp(17px, 1.5vw, 20px); font-weight:600; letter-spacing:.14em;
+  color:var(--gold-hi); text-shadow:0 0 24px rgba(230,180,100,.28);
+  margin-bottom:.35em;
+}
+.para{
+  font-size:clamp(15.5px, 1.3vw, 18.5px); line-height:2; letter-spacing:.045em;
+  text-align:justify; text-justify:inter-ideograph; text-indent:2em;
+  color:#ece2cd; margin-top:.42em;
+}
+.para .hl{
+  font-style:normal; font-weight:600; color:var(--gold-hi);
+  padding:0 .06em; text-shadow:0 0 20px rgba(230,182,104,.42);
+}
+.sign{
+  margin-top:clamp(18px, 3vh, 30px); text-align:right;
+  font-family:var(--font-num); font-size:clamp(11px, 1.1vw, 13px);
+  letter-spacing:.3em; color:rgba(230,194,122,.72);
+}
+
+/* ---------- 底部进入提示 ---------- */
+.enter-tip{
+  position:fixed; z-index:6; left:50%; bottom:max(22px, env(safe-area-inset-bottom));
+  transform:translate(-50%, 0); display:inline-flex; align-items:center; gap:12px;
+  padding:10px 14px; text-decoration:none; cursor:pointer; white-space:nowrap;
+  font-size:12px; letter-spacing:.26em; text-indent:.26em;
+  color:rgba(244,236,217,.66); text-shadow:0 1px 12px rgba(0,0,0,.65);
+  transition:opacity .9s ease .4s, transform .9s ease .4s, color .3s ease;
+}
+.enter-tip span{animation:breathe 3.4s ease-in-out infinite}
+.enter-tip::before,.enter-tip::after{content:""; width:26px; height:1px; flex:none}
+.enter-tip::before{background:linear-gradient(90deg, transparent, rgba(230,194,122,.55))}
+.enter-tip::after{background:linear-gradient(90deg, rgba(230,194,122,.55), transparent)}
+.enter-tip:hover{color:var(--gold-hi)}
+@keyframes breathe{0%,100%{opacity:.5} 50%{opacity:1}}
+
+/* ---------- 页面转场 ---------- */
+.veil{
+  position:fixed; inset:0; z-index:60; pointer-events:none;
+  opacity:0; visibility:hidden;
+  background:
+    radial-gradient(58% 46% at 50% 50%, rgba(230,194,122,.10), transparent 70%),
+    radial-gradient(120% 100% at 50% 42%, #0c1228 0%, #05060f 68%, #02030a 100%);
+  transition:opacity .9s ease, visibility 0s linear .9s;
+}
+.veil::after{
+  content:""; position:absolute; left:50%; top:50%; width:7px; height:7px;
+  transform:translate(-50%,-50%) rotate(45deg) scale(.4);
+  background:var(--gold); opacity:0;
+  box-shadow:0 0 24px rgba(230,194,122,.9);
+  transition:opacity .4s ease, transform .7s cubic-bezier(.22,1,.36,1);
+}
+body.leaving .veil{opacity:1; visibility:visible; transition:opacity .55s cubic-bezier(.4,0,.2,1), visibility 0s}
+body.leaving .veil::after{opacity:.95; transform:translate(-50%,-50%) rotate(45deg) scale(1)}
+html.is-loading .veil{opacity:1; visibility:visible; transition:none}
+html.is-loading .veil::after{opacity:0}
+
+html.is-loading .letter-wrap{opacity:0; transform:translateY(16px) scale(.99); filter:blur(6px); transition:none}
+html.is-loading .enter-tip{opacity:0; transform:translate(-50%, 8px); transition:none}
+body.leaving .letter-wrap{
+  opacity:0; transform:translateY(-18px) scale(.985); filter:blur(7px);
+  transition:opacity .5s ease, transform .58s cubic-bezier(.4,0,.2,1), filter .5s ease;
+}
+body.leaving .enter-tip{
+  opacity:0; transform:translate(-50%, 10px);
+  transition:opacity .4s ease, transform .45s ease;
+}
+
+@media (max-width: 560px){
+  .letter-wrap{padding-left:14px; padding-right:14px}
+  .letter{padding-left:22px; padding-right:22px}
+  .para{line-height:1.95; letter-spacing:.03em}
+  .sign{letter-spacing:.22em}
+}
+@media (max-width: 360px){
+  .letter{padding-left:18px; padding-right:18px}
+  .enter-tip{font-size:11px; letter-spacing:.18em; text-indent:.18em; gap:8px}
+  .enter-tip::before,.enter-tip::after{width:16px}
+}
+@media (max-height: 620px){
+  .letter-wrap{justify-content:flex-start; padding-top:34px}
+}
+@media (prefers-reduced-motion: reduce){
+  .star,.glow,.enter-tip span{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars" aria-hidden="true"></div>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<main class="letter-wrap">
+  <p class="eyebrow">2026 — 2027</p>
+  <article class="letter" aria-label="写给你的新年寄语">
+    <div class="letter-top" aria-hidden="true"><span></span><i></i><span></span></div>
+    <p class="salute">亲爱的朋友，你好：</p>
+    <p class="para">2026年即将过去，全新的2027年即将到来。</p>
+    <p class="para">在这一年里我曾多次陷入迷茫，感到焦虑，但在身边的家人以及各位兄弟朋友的帮助下，我坚强地走了过来，也迈出了我人生中非常重要的一步。</p>
+    <p class="para">在此，特别感谢<em class="hl">孟先生</em>对我的帮助与支持。同时，祝愿我身边的每一个人都能在即将到来的全新一年中平安顺遂，万事如意！</p>
+    <p class="sign">2026 · 12 · 31</p>
+  </article>
+</main>
+
+<a class="enter-tip" href="countdown.html"><span>点击屏幕任意位置进入倒计时页面</span></a>
+
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (s) => document.querySelector(s);
+
+  /* ============================================================
+     页面转场与导航
+     ============================================================ */
+  let navigating = false;
+
+  function navigateTo(href) {
+    if (navigating) return;
+    navigating = true;
+    document.body.classList.add('leaving');
+    setTimeout(() => { window.location.href = href; }, 640);
+  }
+
+  // 点击屏幕任意位置进入倒计时（选中文字复制时不触发）
+  document.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const sel = window.getSelection ? String(window.getSelection()) : '';
+    if (sel.length) return;
+    e.preventDefault();
+    navigateTo('countdown.html');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.code === 'Space') {
+      e.preventDefault();
+      navigateTo('countdown.html');
+    }
+  });
+
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      navigating = false;
+      document.body.classList.remove('leaving');
+      document.documentElement.classList.remove('is-loading');
+    }
+  });
+
+  function finishEnter() {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.documentElement.classList.remove('is-loading');
+    }));
+  }
+  if (document.readyState === 'complete') finishEnter();
+  else window.addEventListener('load', finishEnter);
+  setTimeout(() => document.documentElement.classList.remove('is-loading'), 1600);
+
+  /* ============================================================
+     繁星
+     ============================================================ */
+  const starsBox = $('#stars');
+  {
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 100; i++) {
+      const s = document.createElement('i');
+      s.className = 'star';
+      const size = 0.6 + Math.random() * 1.7;
+      s.style.cssText =
+        'left:' + (Math.random() * 100).toFixed(2) + '%;' +
+        'top:' + (Math.random() * 88).toFixed(2) + '%;' +
+        'width:' + size.toFixed(2) + 'px;height:' + size.toFixed(2) + 'px;' +
+        '--dur:' + (2.2 + Math.random() * 4.2).toFixed(2) + 's;' +
+        '--dl:-' + (Math.random() * 6).toFixed(2) + 's';
+      frag.appendChild(s);
+    }
+    starsBox.appendChild(frag);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>烟花实验室 · Fireworks 2027</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#e6c27a;
+  --gold-hi:#fff4d6;
+  --cream:#f4ecd9;
+  --font-cn:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --font-en:"Optima","Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+html,body{height:100%}
+body{
+  position:relative; min-height:100vh; min-height:100dvh; overflow:hidden; cursor:crosshair;
+  background:radial-gradient(130% 95% at 50% 26%, #131b3d 0%, #0b1026 40%, #060917 70%, #03040b 100%);
+  color:var(--cream); font-family:var(--font-cn);
+  -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  user-select:none; -webkit-user-select:none; touch-action:manipulation;
+}
+body::before{
+  content:""; position:fixed; inset:auto 0 -30vh 0; height:70vh; z-index:0; pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 100%, rgba(230,160,70,.14), transparent 70%);
+}
+
+#fx{position:fixed; inset:0; z-index:1; display:block; pointer-events:none}
+.vignette{
+  position:fixed; inset:0; z-index:2; pointer-events:none;
+  background:radial-gradient(115% 95% at 50% 46%, transparent 42%, rgba(0,0,0,.5) 100%);
+}
+
+/* ---------- 顶部 HUD ---------- */
+.hud{
+  position:fixed; z-index:5; top:max(18px, env(safe-area-inset-top));
+  left:max(20px, env(safe-area-inset-left)); right:max(18px, env(safe-area-inset-right));
+  display:flex; justify-content:space-between; align-items:center; pointer-events:none;
+}
+.hud > *{pointer-events:auto}
+.brand{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--font-en); font-size:11px; letter-spacing:.36em; text-transform:uppercase;
+  color:rgba(230,194,122,.9); text-shadow:0 1px 12px rgba(0,0,0,.6);
+}
+.brand i{width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 12px rgba(230,194,122,.9); animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4; transform:scale(.85)} 50%{opacity:1; transform:scale(1.1)}}
+.hud-actions{display:flex; gap:10px}
+.ctrl{
+  width:40px; height:40px; padding:0; border-radius:50%; cursor:pointer;
+  display:grid; place-items:center; color:var(--gold);
+  border:1px solid rgba(230,194,122,.3);
+  background:rgba(10,14,30,.45); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  transition:border-color .25s ease, background .25s ease, transform .25s ease, box-shadow .25s ease, color .25s ease;
+}
+.ctrl:hover{border-color:rgba(230,194,122,.75); background:rgba(34,28,16,.62); color:var(--gold-hi); transform:translateY(-1px); box-shadow:0 0 24px -6px rgba(230,194,122,.55)}
+.ctrl:active{transform:translateY(0) scale(.94)}
+.ctrl:focus-visible{outline:2px solid rgba(230,194,122,.8); outline-offset:3px}
+.ctrl svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.ctrl[aria-pressed="false"] .icon-on{display:none}
+.ctrl[aria-pressed="true"] .icon-off{display:none}
+.ctrl[aria-pressed="true"]{border-color:rgba(230,194,122,.65); color:var(--gold-hi); box-shadow:0 0 22px -8px rgba(230,194,122,.7)}
+
+/* ---------- 底部控制台 ---------- */
+.dock{
+  position:fixed; z-index:5; left:50%; transform:translateX(-50%);
+  bottom:max(18px, env(safe-area-inset-bottom));
+  width:max-content; max-width:calc(100vw - 24px);
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  padding:14px 18px 11px; border-radius:20px;
+  background:rgba(8,12,26,.6); border:1px solid rgba(230,194,122,.18);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 24px 60px -24px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08);
+  cursor:default;
+}
+.row{display:flex; gap:7px; align-items:center; justify-content:center; flex-wrap:wrap}
+.chip{
+  appearance:none; border:1px solid rgba(230,194,122,.26); background:rgba(255,255,255,.03);
+  color:#e9dcc0; font-family:var(--font-cn); font-size:13px; letter-spacing:.14em; text-indent:.14em;
+  padding:7px 13px; border-radius:999px; cursor:pointer; white-space:nowrap;
+  transition:background .22s ease, border-color .22s ease, color .22s ease, box-shadow .22s ease, transform .15s ease;
+}
+.chip:hover{border-color:rgba(230,194,122,.65); color:var(--gold-hi); background:rgba(230,194,122,.08)}
+.chip:active{transform:scale(.95)}
+.chip:focus-visible{outline:2px solid rgba(230,194,122,.8); outline-offset:2px}
+.chip.active{
+  background:linear-gradient(180deg,#ffe9b8,#d9ad62); color:#201708; border-color:transparent; font-weight:600;
+  box-shadow:0 4px 18px -6px rgba(230,194,122,.75);
+}
+.pals{gap:9px; margin-top:1px}
+.dot{
+  width:19px; height:19px; padding:0; border-radius:50%; cursor:pointer; border:1px solid rgba(255,255,255,.28);
+  background:var(--c,#fff); transition:transform .2s ease, box-shadow .2s ease;
+}
+.dot:hover{transform:scale(1.16)}
+.dot:focus-visible{outline:2px solid rgba(230,194,122,.8); outline-offset:2px}
+.dot.active{box-shadow:0 0 0 2px rgba(8,12,26,.92), 0 0 0 3.5px var(--gold), 0 0 14px rgba(230,194,122,.65)}
+.dot[data-pal="random"]{background:conic-gradient(from 210deg,#ffd67a,#ff80b2,#b68eff,#70dcff,#7cf0b6,#ffd67a)}
+.tip{font-size:11px; letter-spacing:.2em; text-indent:.2em; color:rgba(244,236,217,.42); white-space:nowrap}
+
+@media (max-width: 560px){
+  .dock{padding:12px 12px 10px; gap:9px; border-radius:18px}
+  .chip{padding:6px 10px; font-size:12px; letter-spacing:.08em; text-indent:.08em}
+  .row{gap:6px}
+  .tip{font-size:10px; letter-spacing:.08em; text-indent:0; white-space:normal; text-align:center}
+  .brand{font-size:10px; letter-spacing:.24em}
+}
+@media (max-height: 520px) and (orientation: landscape){
+  .dock{padding:9px 12px 8px; gap:6px; bottom:10px}
+  .chip{padding:5px 10px; font-size:12px}
+  .tip{display:none}
+  .hud{top:10px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="hud">
+  <div class="brand"><i></i>Fireworks Lab · 烟花实验室</div>
+  <div class="hud-actions">
+    <button class="ctrl" id="autoBtn" type="button" aria-pressed="true" aria-label="自动表演" title="自动表演：开">
+      <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 8.5"/>
+        <path d="M19.5 4.5v4h-4"/>
+        <path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15.5"/>
+        <path d="M4.5 19.5v-4h4"/>
+      </svg>
+      <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 6.5v11M15 6.5v11"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<footer class="dock">
+  <div class="row types" id="types" role="group" aria-label="花型">
+    <button class="chip active" type="button" data-type="random">随机</button>
+    <button class="chip" type="button" data-type="peony">牡丹</button>
+    <button class="chip" type="button" data-type="chrys">菊花</button>
+    <button class="chip" type="button" data-type="willow">金柳</button>
+    <button class="chip" type="button" data-type="ring">圆环</button>
+    <button class="chip" type="button" data-type="double">双环</button>
+    <button class="chip" type="button" data-type="crackle">碎星</button>
+  </div>
+  <div class="row pals" id="pals" role="group" aria-label="配色">
+    <button class="dot active" type="button" data-pal="random" title="随机配色" aria-label="随机配色"></button>
+    <button class="dot" type="button" data-pal="gold" title="鎏金" aria-label="鎏金" style="--c:#ffd67a"></button>
+    <button class="dot" type="button" data-pal="champagne" title="香槟" aria-label="香槟" style="--c:#ffe6b0"></button>
+    <button class="dot" type="button" data-pal="white" title="月白" aria-label="月白" style="--c:#fffdf5"></button>
+    <button class="dot" type="button" data-pal="crimson" title="绯红" aria-label="绯红" style="--c:#ff5c68"></button>
+    <button class="dot" type="button" data-pal="rose" title="玫瑰" aria-label="玫瑰" style="--c:#ff80b2"></button>
+    <button class="dot" type="button" data-pal="violet" title="紫罗兰" aria-label="紫罗兰" style="--c:#b68eff"></button>
+    <button class="dot" type="button" data-pal="cyan" title="冰蓝" aria-label="冰蓝" style="--c:#70dcff"></button>
+    <button class="dot" type="button" data-pal="emerald" title="翠绿" aria-label="翠绿" style="--c:#7cf0b6"></button>
+  </div>
+  <p class="tip">点击夜空任意位置放烟花 · 数字键 1–7 切换花型 · 空格随机一发</p>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (s) => document.querySelector(s);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const nowMs = () => performance.now();
+
+  /* ============================================================
+     画布与视口
+     ============================================================ */
+  const canvas = $('#fx');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const viewScale = () => clamp(Math.min(W, H) / 860, 0.6, 1.25);
+
+  /* ============================================================
+     调色板与类型
+     ============================================================ */
+  const PAL = {
+    gold:      { name: 'gold',      colors: [[255, 214, 122], [255, 236, 190], [255, 178, 72]] },
+    champagne: { name: 'champagne', colors: [[255, 242, 214], [255, 224, 176], [255, 204, 134]] },
+    white:     { name: 'white',     colors: [[255, 255, 250], [255, 248, 232], [238, 244, 255]] },
+    crimson:   { name: 'crimson',   colors: [[255, 92, 104], [255, 152, 120], [255, 222, 196]] },
+    rose:      { name: 'rose',      colors: [[255, 128, 178], [255, 188, 218], [255, 236, 246]] },
+    violet:    { name: 'violet',    colors: [[182, 142, 255], [222, 192, 255], [146, 116, 255]] },
+    cyan:      { name: 'cyan',      colors: [[112, 220, 255], [182, 244, 255], [82, 172, 255]] },
+    emerald:   { name: 'emerald',   colors: [[124, 240, 182], [202, 255, 222], [62, 202, 142]] }
+  };
+  const PAL_LIST = Object.values(PAL);
+  const PAL_WEIGHTED = [
+    PAL.gold, PAL.gold, PAL.gold, PAL.champagne, PAL.champagne,
+    PAL.gold, PAL.white, PAL.crimson, PAL.rose, PAL.violet, PAL.cyan, PAL.emerald
+  ];
+  const pickPalette = () => PAL_WEIGHTED[(Math.random() * PAL_WEIGHTED.length) | 0];
+  const otherPalette = (skip) => {
+    let p = PAL_LIST[(Math.random() * PAL_LIST.length) | 0];
+    let guard = 0;
+    while (p === skip && guard++ < 6) p = PAL_LIST[(Math.random() * PAL_LIST.length) | 0];
+    return p;
+  };
+
+  const TYPE_KEYS = ['random', 'peony', 'chrys', 'willow', 'ring', 'double', 'crackle'];
+  const TYPE_WEIGHTED = ['peony', 'peony', 'peony', 'chrys', 'chrys', 'willow', 'ring', 'ring', 'crackle'];
+  const pickType = () => TYPE_WEIGHTED[(Math.random() * TYPE_WEIGHTED.length) | 0];
+
+  // 当前笔刷（花型 / 配色）
+  let currentType = 'random';
+  let currentPal = 'random';
+  const resolveType = () => (currentType === 'random' ? pickType() : currentType);
+  const resolvePalette = () => (currentPal === 'random' ? pickPalette() : PAL[currentPal]);
+
+  /* ============================================================
+     粒子 / 火箭 / 冲击波
+     ============================================================ */
+  const particles = [];
+  const rockets = [];
+  const rings = [];
+  const MAX_PARTICLES = 3600;
+
+  // 预渲染柔光粒子贴图（每种颜色一张）
+  const spriteCache = new Map();
+  function colorSprite(r, g, b) {
+    const key = r + ',' + g + ',' + b;
+    let sp = spriteCache.get(key);
+    if (sp) return sp;
+    const size = 48;
+    sp = document.createElement('canvas');
+    sp.width = sp.height = size;
+    const c = sp.getContext('2d');
+    const grad = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.16, 'rgba(' + r + ',' + g + ',' + b + ',0.96)');
+    grad.addColorStop(0.42, 'rgba(' + r + ',' + g + ',' + b + ',0.4)');
+    grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+    c.fillStyle = grad;
+    c.fillRect(0, 0, size, size);
+    spriteCache.set(key, sp);
+    return sp;
+  }
+
+  function addP(p) {
+    if (particles.length >= MAX_PARTICLES) return;
+    particles.push(p);
+  }
+  function P(x, y, vx, vy, opt) {
+    const life = opt.life;
+    return {
+      x, y, vx, vy, life, max: life, size: opt.size,
+      r: opt.r, g: opt.g, b: opt.b,
+      grav: opt.grav, fr: opt.fr, tw: opt.tw || 0, flick: opt.flick || 0,
+      ph: Math.random() * 6.283, age: 0
+    };
+  }
+
+  function explode(x, y, palette, type, scale) {
+    const S = viewScale();
+    const k = S * (scale || 1);
+    const base = 270 * k;
+    const dens = clamp(S, 0.62, 1.12);
+    const R = Math.random;
+
+    // 冲击光环
+    rings.push({ x, y, age: 0, dur: 0.55, max: 88 * k });
+
+    // 中心瞬闪
+    {
+      const c = PAL.white.colors;
+      const n = Math.max(6, Math.round(12 * dens));
+      for (let i = 0; i < n; i++) {
+        const a = R() * 6.283;
+        const sp = base * (0.02 + R() * 0.08);
+        const col = c[i % c.length];
+        addP(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, {
+          life: 0.18 + R() * 0.22, size: 2.2 + R() * 1.6,
+          r: col[0], g: col[1], b: col[2], grav: 0, fr: 0.9, tw: 0
+        }));
+      }
+    }
+
+    // 球状散开
+    const sphere = (cnt, spMin, spMax, lifeMin, lifeMax, sizeMin, sizeMax, grav, fr, tw, pal) => {
+      const c = (pal || palette).colors;
+      const n = Math.max(10, Math.round(cnt * dens));
+      for (let i = 0; i < n; i++) {
+        const a = R() * 6.283;
+        const ratio = Math.sqrt(R());
+        const sp = base * (spMin + (spMax - spMin) * ratio);
+        const col = c[(R() * c.length) | 0];
+        addP(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, {
+          life: lifeMin + R() * (lifeMax - lifeMin) + (1 - ratio) * 0.3,
+          size: sizeMin + R() * (sizeMax - sizeMin),
+          r: col[0], g: col[1], b: col[2], grav, fr,
+          tw: tw * R(), flick: 0
+        }));
+      }
+    };
+
+    // 环形散开
+    const ringBurst = (sp, tilt, rot, pal, sizeBase) => {
+      const n = Math.max(40, Math.round(112 * dens));
+      const c = pal.colors;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.283;
+        const jitter = 0.94 + R() * 0.12;
+        const ux = Math.cos(a) * sp * jitter;
+        const uy = Math.sin(a) * sp * tilt * jitter;
+        const vx = ux * Math.cos(rot) - uy * Math.sin(rot);
+        const vy = ux * Math.sin(rot) + uy * Math.cos(rot);
+        const col = c[(R() * c.length) | 0];
+        addP(P(x, y, vx, vy, {
+          life: 1.5 + R() * 0.55, size: sizeBase + R() * 1.2,
+          r: col[0], g: col[1], b: col[2], grav: 55, fr: 0.975, tw: 0.22
+        }));
+      }
+    };
+
+    if (type === 'ring') {
+      ringBurst(base * 1.04, 0.34 + R() * 0.36, R() * Math.PI, palette, 1.7);
+      sphere(36, 0.05, 0.38, 0.7, 1.3, 1.3, 2.4, 50, 0.965, 0.3, PAL.white);
+    } else if (type === 'double') {
+      ringBurst(base * 1.02, 0.88, R() * Math.PI, palette, 1.7);
+      ringBurst(base * 0.62, 0.55, R() * Math.PI, otherPalette(palette), 1.6);
+    } else if (type === 'willow') {
+      const pal = (palette.name === 'gold' || palette.name === 'champagne') ? palette : PAL.gold;
+      const c = pal.colors;
+      const n = Math.max(60, Math.round(150 * dens));
+      for (let i = 0; i < n; i++) {
+        const a = R() * 6.283;
+        const sp = base * (0.38 + 0.62 * Math.sqrt(R()));
+        const col = c[(R() * c.length) | 0];
+        addP(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp * 0.72 - base * 0.06, {
+          life: 2.6 + R() * 1.1, size: 1.5 + R() * 1.2,
+          r: col[0], g: col[1], b: col[2], grav: 132, fr: 0.988, tw: 0.28
+        }));
+      }
+    } else if (type === 'chrys') {
+      sphere(225, 0.26, 1.0, 1.55, 2.25, 1.5, 2.6, 78, 0.973, 0.2);
+    } else if (type === 'crackle') {
+      const c = palette.colors;
+      const n = Math.max(90, Math.round(220 * dens));
+      for (let i = 0; i < n; i++) {
+        const a = R() * 6.283;
+        const sp = base * (0.15 + 0.85 * R());
+        const col = c[(R() * c.length) | 0];
+        addP(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, {
+          life: 0.85 + R() * 0.85, size: 1.2 + R() * 1.0,
+          r: col[0], g: col[1], b: col[2], grav: 62, fr: 0.962, tw: 0, flick: 1
+        }));
+      }
+      sphere(60, 0.1, 0.5, 0.9, 1.6, 1.2, 2.0, 66, 0.968, 0.2, palette);
+    } else {
+      // peony（牡丹）
+      sphere(185, 0.16, 1.0, 1.25, 2.0, 1.3, 2.9, 72, 0.971, 0.16);
+    }
+  }
+
+  function launch(o) {
+    o = o || {};
+    const fromClick = o.x != null && o.y != null;
+    const x = clamp(o.x != null ? o.x : W * rand(0.12, 0.88), 12, W - 12);
+    const ty = clamp(o.y != null ? o.y : H * rand(0.1, 0.36), 40, H * 0.8);
+    const y0 = H + 8;
+    const g = 42;
+    const dist = Math.max(60, y0 - ty);
+    let t;
+    if (fromClick) {
+      t = clamp(0.5 + (dist / Math.max(1, H)) * 0.5 + rand(0, 0.12), 0.45, 1.25);
+    } else {
+      t = rand(0.82, 1.22);
+    }
+    const vy0 = (ty - y0 - 0.5 * g * t * t) / t;
+    const vx0 = fromClick ? 0 : rand(-26, 26);
+    rockets.push({
+      x, y: y0, vx: vx0, vy: vy0, t, age: 0, g, emit: 0,
+      palette: o.palette || resolvePalette(),
+      type: o.type || resolveType(),
+      scale: o.scale || 1
+    });
+  }
+
+  /* ============================================================
+     交互：控制台 / 点击 / 键盘
+     ============================================================ */
+  const autoBtn = $('#autoBtn');
+  let autoShow = true;
+  autoBtn.addEventListener('click', () => {
+    autoShow = !autoShow;
+    autoBtn.setAttribute('aria-pressed', autoShow ? 'true' : 'false');
+    autoBtn.title = autoShow ? '自动表演：开' : '自动表演：关';
+  });
+
+  const chipBtns = Array.from(document.querySelectorAll('#types .chip'));
+  chipBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentType = btn.dataset.type;
+      chipBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      // 立即示范一发
+      launch({
+        x: W * rand(0.24, 0.76), y: H * rand(0.2, 0.34),
+        type: resolveType(), palette: resolvePalette(), scale: rand(1.02, 1.12)
+      });
+    });
+  });
+
+  const dotBtns = Array.from(document.querySelectorAll('#pals .dot'));
+  dotBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentPal = btn.dataset.pal;
+      dotBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      launch({
+        x: W * rand(0.24, 0.76), y: H * rand(0.2, 0.34),
+        type: resolveType(), palette: resolvePalette(), scale: rand(1.02, 1.12)
+      });
+    });
+  });
+
+  window.addEventListener('pointerdown', (e) => {
+    if (e.target && e.target.closest && e.target.closest('.hud, .dock')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    launch({ x: e.clientX, y: Math.min(e.clientY, H * 0.8) });
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    const idx = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7'].indexOf(e.code);
+    if (idx >= 0) {
+      const btn = chipBtns[idx];
+      if (btn) btn.click();
+      return;
+    }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      launch({ x: W * rand(0.28, 0.72), y: H * rand(0.14, 0.34), scale: 1.08 });
+    }
+  });
+
+  /* ============================================================
+     主循环
+     ============================================================ */
+  let lastFrame = nowMs();
+  let nextAuto = 0;
+
+  function stepFireworks(dt) {
+    // 拖尾淡出
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.13)';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+
+    // 火箭
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.age += dt;
+      r.vy += r.g * dt;
+      r.x += r.vx * dt;
+      r.y += r.vy * dt;
+
+      // 尾迹
+      r.emit += dt * 78;
+      while (r.emit >= 1) {
+        r.emit -= 1;
+        const L = 0.3 + Math.random() * 0.35;
+        addP(P(
+          r.x + (Math.random() - 0.5) * 1.6, r.y + Math.random() * 3,
+          -r.vx * 0.05 + (Math.random() - 0.5) * 16,
+          -r.vy * 0.04 + (Math.random() - 0.5) * 16,
+          {
+            life: L, size: 1.2 + Math.random() * 1.1,
+            r: 255, g: 202 + ((Math.random() * 30) | 0), b: 132,
+            grav: 28, fr: 0.9, tw: 0
+          }
+        ));
+      }
+
+      // 头部辉光
+      const rsp = colorSprite(255, 234, 190);
+      ctx.globalAlpha = 0.6;
+      ctx.drawImage(rsp, r.x - 11, r.y - 11, 22, 22);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(rsp, r.x - 3.6, r.y - 3.6, 7.2, 7.2);
+
+      if (r.age >= r.t) {
+        explode(r.x, r.y, r.palette, r.type, r.scale);
+        rockets.splice(i, 1);
+      }
+    }
+
+    // 冲击波
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i];
+      g.age += dt;
+      const p = g.age / g.dur;
+      if (p >= 1) { rings.splice(i, 1); continue; }
+      const rad = g.max * (1 - Math.pow(1 - p, 3));
+      ctx.strokeStyle = 'rgba(255,226,172,' + ((1 - p) * 0.3).toFixed(3) + ')';
+      ctx.lineWidth = 0.6 + (1 - p) * 1.6;
+      ctx.beginPath(); ctx.arc(g.x, g.y, rad, 0, 6.283); ctx.stroke();
+    }
+
+    // 粒子
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += dt;
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles[i] = particles[particles.length - 1];
+        particles.pop();
+        continue;
+      }
+      p.vy += p.grav * dt;
+      const f = Math.pow(p.fr, dt * 60);
+      p.vx *= f; p.vy *= f;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+
+      if (p.y > H + 70 || p.x < -90 || p.x > W + 90) {
+        particles[i] = particles[particles.length - 1];
+        particles.pop();
+        continue;
+      }
+
+      const t = p.life / p.max;
+      let a = Math.pow(Math.min(1, t * 1.45), 0.85);
+      if (p.flick && t < 0.55) a *= (Math.random() < 0.45 ? 1 : 0.12);
+      if (p.tw) a *= 1 - p.tw * (0.5 + 0.5 * Math.sin(p.age * 34 + p.ph));
+      if (a <= 0.012) continue;
+
+      const rad = p.size * 3.4 * (0.6 + 0.4 * t);
+      ctx.globalAlpha = a;
+      ctx.drawImage(colorSprite(p.r, p.g, p.b), p.x - rad, p.y - rad, rad * 2, rad * 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(ts) {
+    const now = nowMs();
+    const dt = clamp((now - lastFrame) / 1000, 0.001, 0.05);
+    lastFrame = now;
+
+    // 自动表演
+    if (ts / 1000 >= nextAuto) {
+      if (autoShow) {
+        launch({});
+        const r = Math.random();
+        if (r < 0.18) {
+          launch({
+            x: W * rand(0.18, 0.82), y: H * rand(0.12, 0.34),
+            type: 'willow', palette: PAL.gold, scale: rand(1.0, 1.2)
+          });
+        } else if (r < 0.28) {
+          for (let k = 0; k < 3; k++) {
+            setTimeout(() => {
+              launch({ x: W * rand(0.2, 0.8), y: H * rand(0.12, 0.3), type: 'chrys', palette: PAL.gold, scale: rand(1.0, 1.18) });
+            }, k * 140);
+          }
+        }
+        nextAuto = ts / 1000 + rand(0.75, 1.55);
+      } else {
+        nextAuto = ts / 1000 + 0.4;
+      }
+    }
+
+    stepFireworks(dt);
+    requestAnimationFrame(frame);
+  }
+
+  /* ============================================================
+     启动
+     ============================================================ */
+  /* __BOOT__ */
+  requestAnimationFrame((ts) => {
+    lastFrame = nowMs();
+    nextAuto = ts / 1000 + 0.6;
+    frame(ts);
+  });
+
+  setTimeout(() => launch({ x: W * 0.5, y: H * 0.34, type: 'chrys', palette: PAL.gold, scale: 1.2 }), 420);
+  setTimeout(() => launch({ x: W * 0.26, y: H * 0.3, type: 'willow', palette: PAL.gold, scale: 1.05 }), 760);
+  setTimeout(() => launch({ x: W * 0.74, y: H * 0.3, type: 'ring', palette: PAL.cyan, scale: 1.05 }), 1020);
+})();
+</script>
+</body>
+</html>

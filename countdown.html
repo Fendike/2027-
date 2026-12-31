@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>2027 新年倒计时</title>
+<script>document.documentElement.classList.add('is-loading');</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#e6c27a;
+  --gold-hi:#fff4d6;
+  --gold-deep:#b8893f;
+  --cream:#f4ecd9;
+  --font-cn:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --font-num:"Didot","Bodoni MT","Playfair Display","Georgia","Times New Roman",serif;
+  --font-en:"Optima","Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+html,body{height:100%}
+body{
+  position:relative; min-height:100vh; min-height:100dvh; overflow:hidden;
+  background:radial-gradient(130% 95% at 50% 26%, #131b3d 0%, #0b1026 40%, #060917 70%, #03040b 100%);
+  color:var(--cream); font-family:var(--font-cn);
+  -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  user-select:none; -webkit-user-select:none;
+  touch-action:manipulation;
+}
+body::before{
+  content:""; position:fixed; inset:auto 0 -30vh 0; height:70vh; z-index:0; pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 100%, rgba(230,160,70,.15), transparent 70%);
+}
+
+/* ---------- 夜空繁星 ---------- */
+.stars{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none}
+.star{
+  position:absolute; border-radius:50%; background:#fff; will-change:opacity, transform;
+  box-shadow:0 0 6px rgba(255,255,255,.75);
+  animation:twinkle var(--dur,4s) ease-in-out var(--dl,0s) infinite alternate;
+}
+@keyframes twinkle{from{opacity:.06; transform:scale(.8)} to{opacity:.85; transform:scale(1)}}
+
+#fx{position:fixed; inset:0; z-index:1; display:block; pointer-events:none}
+.vignette{
+  position:fixed; inset:0; z-index:2; pointer-events:none;
+  background:radial-gradient(115% 95% at 50% 46%, transparent 42%, rgba(0,0,0,.5) 100%);
+}
+
+/* ---------- 舞台 ---------- */
+.stage{
+  position:fixed; inset:0; z-index:3; display:grid; place-items:center;
+  padding:20px 16px; text-align:center;
+}
+.view{
+  grid-area:1/1; width:min(100%, 980px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  opacity:1; visibility:visible; transform:none;
+  transition:opacity 1s ease, transform 1.25s cubic-bezier(.22,1,.36,1), visibility 0s linear 0s;
+}
+.view.hidden{
+  opacity:0; visibility:hidden; transform:translateY(-24px) scale(.97); pointer-events:none;
+  transition:opacity .85s ease, transform 1s cubic-bezier(.4,0,.2,1), visibility 0s linear .95s;
+}
+
+.eyebrow{
+  display:inline-flex; align-items:center; gap:14px;
+  font-family:var(--font-en); font-size:clamp(10px,1.25vw,12px);
+  letter-spacing:.44em; text-indent:.44em; text-transform:uppercase;
+  color:var(--gold);
+}
+.eyebrow::before,.eyebrow::after{content:""; width:34px; height:1px}
+.eyebrow::before{background:linear-gradient(90deg, transparent, rgba(230,194,122,.65))}
+.eyebrow::after{background:linear-gradient(90deg, rgba(230,194,122,.65), transparent)}
+
+.label{
+  margin-top:18px; font-weight:500;
+  font-size:clamp(14px,1.9vw,19px); letter-spacing:.5em; text-indent:.5em;
+  color:#e9ddc4; text-shadow:0 2px 18px rgba(0,0,0,.55);
+}
+.label em{
+  font-style:normal; font-family:var(--font-num); font-size:1.16em;
+  letter-spacing:.06em; color:var(--gold-hi); margin:0 .08em;
+  text-shadow:0 0 22px rgba(230,180,100,.5);
+}
+
+/* ---------- 倒计时数字 ---------- */
+.clock{
+  margin-top:clamp(22px,3.8vh,40px);
+  display:flex; align-items:flex-start; justify-content:center;
+  gap:clamp(6px,1.3vw,15px);
+}
+.unit{display:flex; flex-direction:column; align-items:center; gap:clamp(10px,1.5vh,14px)}
+.digits{display:flex; gap:clamp(4px,.55vw,7px)}
+.digit{
+  position:relative; width:clamp(38px,8vw,84px); height:clamp(54px,11.2vw,112px);
+  display:grid; place-items:center; border-radius:clamp(8px,1vw,13px); overflow:hidden;
+  background:linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.02) 55%, rgba(0,0,0,.2));
+  border:1px solid rgba(230,194,122,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -12px 24px rgba(0,0,0,.34),
+             0 24px 44px -22px rgba(0,0,0,.85), 0 0 30px -18px rgba(230,194,122,.5);
+}
+.digit::before{
+  content:""; position:absolute; left:0; right:0; top:50%; height:1px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, rgba(230,194,122,.2), transparent);
+}
+.digit::after{
+  content:""; position:absolute; inset:1px 1px auto 1px; height:42%; border-radius:inherit;
+  background:linear-gradient(180deg, rgba(255,255,255,.07), transparent); pointer-events:none;
+}
+.digit span{
+  position:relative; z-index:1; display:block; line-height:1; font-weight:500;
+  font-family:var(--font-num); font-size:clamp(30px,6.3vw,66px);
+  background:linear-gradient(180deg,#fff9ea 0%,#f3dba2 46%,#cb9a4a 100%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(230,170,80,.28));
+  transform-origin:50% 50%;
+}
+.digit.roll span{animation:roll .58s cubic-bezier(.2,.85,.25,1)}
+@keyframes roll{
+  0%{transform:translateY(-42%) rotateX(58deg); opacity:0}
+  55%{opacity:1}
+  100%{transform:none; opacity:1}
+}
+.colon{
+  height:clamp(54px,11.2vw,112px); display:flex; align-items:center; padding-bottom:4px;
+  font-family:var(--font-num); font-size:clamp(24px,4.2vw,46px);
+  color:rgba(230,194,122,.55); animation:colonPulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes colonPulse{from{opacity:.35} to{opacity:.9}}
+.cap{
+  font-family:var(--font-en); font-size:clamp(9px,1.05vw,11px);
+  letter-spacing:.4em; text-indent:.4em; white-space:nowrap;
+  color:rgba(230,194,122,.68);
+}
+
+/* ---------- 装饰线与祝福语 ---------- */
+.rule{
+  position:relative; margin-top:clamp(26px,4.4vh,40px);
+  width:min(320px, 58vw); height:1px;
+  background:linear-gradient(90deg, transparent, rgba(230,194,122,.7), transparent);
+}
+.rule::after{
+  content:""; position:absolute; left:50%; top:50%; width:6px; height:6px;
+  transform:translate(-50%,-50%) rotate(45deg);
+  background:var(--gold); box-shadow:0 0 12px rgba(230,194,122,.85);
+}
+.wish{
+  margin-top:18px; font-size:clamp(13px,1.65vw,16px);
+  letter-spacing:.34em; text-indent:.34em;
+  color:rgba(244,236,217,.74); text-shadow:0 2px 16px rgba(0,0,0,.55);
+}
+
+/* ---------- 最后 10 秒 ---------- */
+.final-ten{display:none; flex-direction:column; align-items:center; gap:12px; margin-top:22px}
+.view.ten-mode .clock,.view.ten-mode .label{display:none}
+.view.ten-mode .final-ten{display:flex}
+.ten-num{
+  display:inline-block; line-height:.95; font-family:var(--font-num); font-weight:500;
+  font-size:clamp(120px,26vw,250px);
+  background:linear-gradient(180deg,#fff9ea 0%,#f4dca6 40%,#c8954a 100%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:transparent;
+  filter:drop-shadow(0 0 46px rgba(232,180,96,.42));
+}
+.ten-num.beat{animation:beat .95s cubic-bezier(.16,1,.3,1)}
+@keyframes beat{
+  0%{transform:scale(1.18); filter:drop-shadow(0 0 80px rgba(255,224,156,.9))}
+  100%{transform:scale(1); filter:drop-shadow(0 0 46px rgba(232,180,96,.42))}
+}
+.final-ten .cap{letter-spacing:.5em; text-indent:.5em; font-size:clamp(10px,1.2vw,12px)}
+
+/* ---------- 控制按钮 ---------- */
+.controls{
+  position:fixed; z-index:5; display:flex; gap:10px;
+  top:max(18px, env(safe-area-inset-top)); right:max(18px, env(safe-area-inset-right));
+}
+.ctrl{
+  width:42px; height:42px; padding:0; border-radius:50%; cursor:pointer;
+  display:grid; place-items:center; color:var(--gold);
+  border:1px solid rgba(230,194,122,.3);
+  background:rgba(10,14,30,.45); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  transition:border-color .25s ease, background .25s ease, transform .25s ease, box-shadow .25s ease, color .25s ease;
+}
+.ctrl:hover{border-color:rgba(230,194,122,.75); background:rgba(34,28,16,.62); color:var(--gold-hi); transform:translateY(-1px); box-shadow:0 0 24px -6px rgba(230,194,122,.55)}
+.ctrl:active{transform:translateY(0) scale(.94)}
+.ctrl:focus-visible{outline:2px solid rgba(230,194,122,.8); outline-offset:3px}
+.ctrl svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.ctrl[aria-pressed="false"] .icon-on{display:none}
+.ctrl[aria-pressed="true"] .icon-off{display:none}
+.ctrl[aria-pressed="true"]{border-color:rgba(230,194,122,.65); color:var(--gold-hi); box-shadow:0 0 22px -8px rgba(230,194,122,.7)}
+
+.hint{
+  position:fixed; left:0; right:0; z-index:4; pointer-events:none;
+  bottom:max(20px, env(safe-area-inset-bottom)); text-align:center;
+  font-size:12px; letter-spacing:.28em; text-indent:.28em;
+  color:rgba(244,236,217,.4); text-shadow:0 1px 10px rgba(0,0,0,.6);
+}
+
+/* ---------- 页面转场 ---------- */
+.veil{
+  position:fixed; inset:0; z-index:60; pointer-events:none;
+  opacity:0; visibility:hidden;
+  background:
+    radial-gradient(58% 46% at 50% 50%, rgba(230,194,122,.10), transparent 70%),
+    radial-gradient(120% 100% at 50% 42%, #0c1228 0%, #05060f 68%, #02030a 100%);
+  transition:opacity .9s ease, visibility 0s linear .9s;
+}
+.veil::after{
+  content:""; position:absolute; left:50%; top:50%; width:7px; height:7px;
+  transform:translate(-50%,-50%) rotate(45deg) scale(.4);
+  background:var(--gold); opacity:0;
+  box-shadow:0 0 24px rgba(230,194,122,.9);
+  transition:opacity .4s ease, transform .7s cubic-bezier(.22,1,.36,1);
+}
+body.leaving .veil{opacity:1; visibility:visible; transition:opacity .55s cubic-bezier(.4,0,.2,1), visibility 0s}
+body.leaving .veil::after{opacity:.95; transform:translate(-50%,-50%) rotate(45deg) scale(1)}
+html.is-loading .veil{opacity:1; visibility:visible; transition:none}
+html.is-loading .veil::after{opacity:0}
+
+.stage{transition:opacity 1s ease .12s, transform 1.15s cubic-bezier(.22,1,.36,1) .12s, filter 1s ease .12s}
+.controls{transition:opacity .9s ease .22s, transform 1s cubic-bezier(.22,1,.36,1) .22s}
+.hint{transition:opacity .9s ease .3s, transform .9s ease .3s}
+html.is-loading .stage{opacity:0; transform:translateY(14px) scale(.99); filter:blur(6px); transition:none}
+html.is-loading .controls,html.is-loading .hint{opacity:0; transform:translateY(8px); transition:none}
+body.leaving .stage{opacity:0; transform:translateY(-16px) scale(.985); filter:blur(7px); transition:opacity .5s ease, transform .58s cubic-bezier(.4,0,.2,1), filter .5s ease}
+body.leaving .controls,body.leaving .hint{opacity:0; transform:translateY(-8px); transition:opacity .45s ease, transform .5s ease}
+
+/* ---------- 返回按钮 ---------- */
+.back-btn{
+  position:fixed; z-index:6; display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+  top:max(18px, env(safe-area-inset-top)); left:max(18px, env(safe-area-inset-left));
+  height:42px; padding:0 16px 0 12px; border-radius:999px;
+  color:var(--gold); font-family:var(--font-cn); font-size:13px; letter-spacing:.18em; text-indent:.04em;
+  border:1px solid rgba(230,194,122,.3);
+  background:rgba(10,14,30,.45); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  transition:border-color .25s ease, background .25s ease, transform .25s ease, box-shadow .25s ease, color .25s ease;
+}
+.back-btn:hover{border-color:rgba(230,194,122,.75); background:rgba(34,28,16,.62); color:var(--gold-hi); transform:translateX(-2px); box-shadow:0 0 24px -6px rgba(230,194,122,.55)}
+.back-btn:active{transform:scale(.95)}
+.back-btn:focus-visible{outline:2px solid rgba(230,194,122,.8); outline-offset:3px}
+.back-btn svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+html.is-loading .back-btn{opacity:0; transform:translateY(-6px); transition:none}
+body.leaving .back-btn{opacity:0; transform:translateY(-8px); transition:opacity .4s ease, transform .45s ease}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 560px){
+  .colon{display:none}
+  .clock{gap:8px}
+  .stage{padding:16px 10px}
+}
+@media (max-width: 380px){
+  .digit{width:34px; height:50px}
+  .digit span{font-size:28px}
+  .unit{gap:8px}
+  .cap{letter-spacing:.22em; text-indent:.22em}
+  .clock{gap:6px}
+}
+@media (max-width: 340px){
+  .digit{width:31px; height:46px; border-radius:8px}
+  .digit span{font-size:25px}
+  .digits{gap:3px}
+  .clock{gap:5px}
+  .cap{font-size:8px; letter-spacing:.14em; text-indent:.14em}
+}
+@media (max-height: 560px) and (orientation: landscape){
+  .digit{width:clamp(34px,6vw,60px); height:clamp(46px,10vh,78px)}
+  .digit span{font-size:clamp(26px,5vw,46px)}
+  .colon{height:clamp(46px,10vh,78px)}
+  .clock{margin-top:12px}
+  .rule{margin-top:16px}
+  .stage{padding-top:44px}
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<button class="back-btn" id="backBtn" type="button" aria-label="返回上一页" title="返回上一页">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  <span>返回</span>
+</button>
+
+<div class="controls">
+  <button class="ctrl" id="burstBtn" type="button" aria-label="试放烟花" title="试放烟花">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.8l1.9 5.4 5.4 1.9-5.4 1.9L12 17.4l-1.9-5.4L4.7 10l5.4-1.9L12 2.8z"/>
+      <path d="M18.6 15.6l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/>
+    </svg>
+  </button>
+</div>
+
+<main class="stage">
+  <section class="view" id="countdown-view">
+    <p class="eyebrow">2026 — 2027</p>
+    <h1 class="label">距离 <em>2027</em> 还有</h1>
+    <div class="clock" id="clock" aria-label="距离 2027 年 1 月 1 日的倒计时"></div>
+    <div class="final-ten" id="finalTen" aria-hidden="true">
+      <div class="ten-num" id="tenNum">10</div>
+      <div class="cap">SECONDS TO 2027</div>
+    </div>
+    <div class="rule"></div>
+    <p class="wish">愿新岁胜旧年，所求皆如愿</p>
+  </section>
+
+</main>
+
+<p class="hint">轻触屏幕任意位置，放一朵烟花</p>
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     可自定义配置
+     ============================================================ */
+  const TARGET = new Date(2027, 0, 1, 0, 0, 0, 0);           // 目标时刻：2027-01-01 00:00:00（本地时区）
+  const WISH_TEXT = '愿新岁胜旧年，所求皆如愿';                // 祝福语（HTML 中同步修改亦可）
+
+  const $ = (s) => document.querySelector(s);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pad2 = (n) => (n < 10 ? '0' + n : '' + n);
+  const nowMs = () => performance.now();
+
+  /* ============================================================
+     页面转场与导航
+     ============================================================ */
+  let navigating = false;
+  function navigateTo(href) {
+    if (navigating) return;
+    navigating = true;
+    document.body.classList.add('leaving');
+    setTimeout(() => { window.location.href = href; }, 640);
+  }
+  const backBtn = $('#backBtn');
+  backBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    navigateTo('index.html');
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      navigating = false;
+      document.body.classList.remove('leaving');
+      document.documentElement.classList.remove('is-loading');
+    }
+  });
+  function finishEnter() {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.documentElement.classList.remove('is-loading');
+    }));
+  }
+  if (document.readyState === 'complete') finishEnter();
+  else window.addEventListener('load', finishEnter);
+  setTimeout(() => document.documentElement.classList.remove('is-loading'), 1600);
+
+
+  /* ============================================================
+     动态内容
+     ============================================================ */
+  document.querySelectorAll('.wish').forEach((el) => { el.textContent = WISH_TEXT; });
+
+  // 繁星
+  const starsBox = $('#stars');
+  {
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 110; i++) {
+      const s = document.createElement('i');
+      s.className = 'star';
+      const size = 0.6 + Math.random() * 1.8;
+      s.style.cssText =
+        'left:' + (Math.random() * 100).toFixed(2) + '%;' +
+        'top:' + (Math.random() * 80).toFixed(2) + '%;' +
+        'width:' + size.toFixed(2) + 'px;height:' + size.toFixed(2) + 'px;' +
+        '--dur:' + (2.2 + Math.random() * 4.2).toFixed(2) + 's;' +
+        '--dl:-' + (Math.random() * 6).toFixed(2) + 's';
+      frag.appendChild(s);
+    }
+    starsBox.appendChild(frag);
+  }
+
+  /* ============================================================
+     倒计时 DOM 构建
+     ============================================================ */
+  const UNITS = [
+    { key: 'd', label: 'DAYS' },
+    { key: 'h', label: 'HOURS' },
+    { key: 'm', label: 'MINUTES' },
+    { key: 's', label: 'SECONDS' }
+  ];
+  const clockEl = $('#clock');
+  const digitRefs = {};
+  UNITS.forEach((u, idx) => {
+    if (idx > 0) {
+      const c = document.createElement('div');
+      c.className = 'colon';
+      c.setAttribute('aria-hidden', 'true');
+      c.innerHTML = '<span>:</span>';
+      clockEl.appendChild(c);
+    }
+    const unit = document.createElement('div');
+    unit.className = 'unit';
+    const digits = document.createElement('div');
+    digits.className = 'digits';
+    for (let i = 0; i < 2; i++) {
+      const d = document.createElement('div');
+      d.className = 'digit';
+      const sp = document.createElement('span');
+      sp.textContent = '0';
+      d.appendChild(sp);
+      digits.appendChild(d);
+    }
+    const cap = document.createElement('div');
+    cap.className = 'cap';
+    cap.textContent = u.label;
+    unit.appendChild(digits);
+    unit.appendChild(cap);
+    clockEl.appendChild(unit);
+    digitRefs[u.key] = Array.from(digits.querySelectorAll('span')).map((el) => ({ el, val: '', box: el.parentElement }));
+  });
+
+  let digitsPrimed = false;
+  function setDigits(key, str) {
+    const arr = digitRefs[key];
+    for (let i = 0; i < 2; i++) {
+      const cur = arr[i];
+      if (cur.val === str[i]) continue;
+      cur.val = str[i];
+      cur.el.textContent = str[i];
+      if (digitsPrimed) {
+        cur.box.classList.remove('roll');
+        void cur.box.offsetWidth;
+        cur.box.classList.add('roll');
+      }
+    }
+  }
+
+  /* ============================================================
+     画布与视口
+     ============================================================ */
+  const canvas = $('#fx');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const viewScale = () => clamp(Math.min(W, H) / 860, 0.6, 1.25);
+
+  /* ============================================================
+     调色板与类型
+     ============================================================ */
+  const PAL = {
+    gold:      { name: 'gold',      colors: [[255, 214, 122], [255, 236, 190], [255, 178, 72]] },
+    champagne: { name: 'champagne', colors: [[255, 242, 214], [255, 224, 176], [255, 204, 134]] },
+    white:     { name: 'white',     colors: [[255, 255, 250], [255, 248, 232], [238, 244, 255]] },
+    crimson:   { name: 'crimson',   colors: [[255, 92, 104], [255, 152, 120], [255, 222, 196]] },
+    rose:      { name: 'rose',      colors: [[255, 128, 178], [255, 188, 218], [255, 236, 246]] },
+    violet:    { name: 'violet',    colors: [[182, 142, 255], [222, 192, 255], [146, 116, 255]] },
+    cyan:      { name: 'cyan',      colors: [[112, 220, 255], [182, 244, 255], [82, 172, 255]] },
+    emerald:   { name: 'emerald',   colors: [[124, 240, 182], [202, 255, 222], [62, 202, 142]] }
+  };
+  const PAL_LIST = Object.values(PAL);
+  const PAL_WEIGHTED = [
+    PAL.gold, PAL.gold, PAL.gold, PAL.champagne, PAL.champagne,
+    PAL.gold, PAL.white, PAL.crimson, PAL.rose, PAL.violet, PAL.cyan, PAL.emerald
+  ];
+  const pickPalette = () => PAL_WEIGHTED[(Math.random() * PAL_WEIGHTED.length) | 0];
+  const otherPalette = (skip) => {
+    let p = PAL_LIST[(Math.random() * PAL_LIST.length) | 0];
+    let guard = 0;
+    while (p === skip && guard++ < 6) p = PAL_LIST[(Math.random() * PAL_LIST.length) | 0];
+    return p;
+  };
+
+  const TYPE_WEIGHTED = ['peony', 'peony', 'peony', 'chrys', 'chrys', 'willow', 'ring', 'ring', 'crackle'];
+  const pickType = () => TYPE_WEIGHTED[(Math.random() * TYPE_WEIGHTED.length) | 0];
+
+  /* ============================================================
+     粒子 / 火箭 / 冲击波
+     ============================================================ */
+  const particles = [];
+  const rockets = [];
+  const rings = [];
+  const MAX_PARTICLES = 3600;
+
+  // 预渲染柔光粒子贴图（每种颜色一张），比纯色圆点更有辉光感
+  const spriteCache = new Map();
+  function colorSprite(r, g, b) {
+    const key = r + ',' + g + ',' + b;
+    let sp = spriteCache.get(key);
+    if (sp) return sp;
+    const size = 48;
+    sp = document.createElement('canvas');
+    sp.width = sp.height = size;
+    const c = sp.getContext('2d');
+    const grad = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.16, 'rgba(' + r + ',' + g + ',' + b + ',0.96)');
+    grad.addColorStop(0.42, 'rgba(' + r + ',' + g + ',' + b + ',0.4)');
+    grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+    c.fillStyle = grad;
+    c.fillRect(0, 0, size, size);
+    spriteCache.set(key, sp);
+    return sp;
+  }
+
+  function addP(p) {
+    if (particles.length >= MAX_PARTICLES) return;
+    particles.push(p);
+  }
+  function P(x, y, vx, vy, opt) {
+    const life = opt.life;
+    return {
+      x, y, vx, vy, life, max: life, size: opt.size,
+      r: opt.r, g: opt.g, b: opt.b,
+      grav: opt.grav, fr: opt.fr, tw: opt.tw || 0, flick: opt.flick || 0,
+      ph: Math.random() * 6.283, age: 0
+    };
+  }
+
+  function explode(x, y, palette, type, scale) {
+    const S = viewScale();
+    const k = S * (scale || 1);
+    const base = 270 * k;
+    const dens = clamp(S, 0.62, 1.12);
+    const R = Math.random;
+
+    // 冲击光环
+    rings.push({ x, y, age: 0, dur: 0.55, max: 88 * k });
+
+    // 中心瞬闪
+    {
+      const c = PAL.white.colors;
+      const n = Math.max(6, Math.round(12 * dens));
+      for (let i = 0; i < n; i++) {
+        const a = R() * 6.283;
+        const sp = base * (0.02 + R() * 0.08);
+        const col = c[i % c.length];
+        addP(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, {
+          life: 0.18 + R() * 0.22, size: 2.2 + R() * 1.6,
+          r: col[0], g: col[1], b: col[2], grav: 0, fr: 0.9, tw: 0
+        }));
+      }
+    }
+
+    // 球状散开
+    const sphere = (cnt, spMin, spMax, lifeMin, lifeMax, sizeMin, sizeMax, grav, fr, tw, pal) => {
+      const c = (pal || palette).colors;
+      const n = Math.max(10, Math.round(cnt * dens));
+      for (let i = 0; i < n; i++) {
+        const a = R() * 6.283;
+        const ratio = Math.sqrt(R());
+        const sp = base * (spMin + (spMax - spMin) * ratio);
+        const col = c[(R() * c.length) | 0];
+        addP(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, {
+          life: lifeMin + R() * (lifeMax - lifeMin) + (1 - ratio) * 0.3,
+          size: sizeMin + R() * (sizeMax - sizeMin),
+          r: col[0], g: col[1], b: col[2], grav, fr,
+          tw: tw * R(), flick: 0
+        }));
+      }
+    };
+
+    // 环形散开
+    const ringBurst = (sp, tilt, rot, pal, sizeBase) => {
+      const n = Math.max(40, Math.round(112 * dens));
+      const c = pal.colors;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.283;
+        const jitter = 0.94 + R() * 0.12;
+        const ux = Math.cos(a) * sp * jitter;
+        const uy = Math.sin(a) * sp * tilt * jitter;
+        const vx = ux * Math.cos(rot) - uy * Math.sin(rot);
+        const vy = ux * Math.sin(rot) + uy * Math.cos(rot);
+        const col = c[(R() * c.length) | 0];
+        addP(P(x, y, vx, vy, {
+          life: 1.5 + R() * 0.55, size: sizeBase + R() * 1.2,
+          r: col[0], g: col[1], b: col[2], grav: 55, fr: 0.975, tw: 0.22
+        }));
+      }
+    };
+
+    if (type === 'ring') {
+      ringBurst(base * 1.04, 0.34 + R() * 0.36, R() * Math.PI, palette, 1.7);
+      sphere(36, 0.05, 0.38, 0.7, 1.3, 1.3, 2.4, 50, 0.965, 0.3, PAL.white);
+    } else if (type === 'double') {
+      ringBurst(base * 1.02, 0.88, R() * Math.PI, palette, 1.7);
+      ringBurst(base * 0.62, 0.55, R() * Math.PI, otherPalette(palette), 1.6);
+    } else if (type === 'willow') {
+      const pal = (palette.name === 'gold' || palette.name === 'champagne') ? palette : PAL.gold;
+      const c = pal.colors;
+      const n = Math.max(60, Math.round(150 * dens));
+      for (let i = 0; i < n; i++) {
+        const a = R() * 6.283;
+        const sp = base * (0.38 + 0.62 * Math.sqrt(R()));
+        const col = c[(R() * c.length) | 0];
+        addP(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp * 0.72 - base * 0.06, {
+          life: 2.6 + R() * 1.1, size: 1.5 + R() * 1.2,
+          r: col[0], g: col[1], b: col[2], grav: 132, fr: 0.988, tw: 0.28
+        }));
+      }
+    } else if (type === 'chrys') {
+      sphere(225, 0.26, 1.0, 1.55, 2.25, 1.5, 2.6, 78, 0.973, 0.2);
+    } else if (type === 'crackle') {
+      const pal = (palette === PAL.white) ? PAL.champagne : palette;
+      const c = pal.colors;
+      const n = Math.max(90, Math.round(220 * dens));
+      for (let i = 0; i < n; i++) {
+        const a = R() * 6.283;
+        const sp = base * (0.15 + 0.85 * R());
+        const col = c[(R() * c.length) | 0];
+        addP(P(x, y, Math.cos(a) * sp, Math.sin(a) * sp, {
+          life: 0.85 + R() * 0.85, size: 1.2 + R() * 1.0,
+          r: col[0], g: col[1], b: col[2], grav: 62, fr: 0.962, tw: 0, flick: 1
+        }));
+      }
+      sphere(60, 0.1, 0.5, 0.9, 1.6, 1.2, 2.0, 66, 0.968, 0.2, pal);
+    } else {
+      // peony（牡丹）
+      sphere(185, 0.16, 1.0, 1.25, 2.0, 1.3, 2.9, 72, 0.971, 0.16);
+    }
+  }
+
+  function launch(o) {
+    o = o || {};
+    const fromClick = o.x != null && o.y != null;
+    const x = clamp(o.x != null ? o.x : W * rand(0.12, 0.88), 12, W - 12);
+    const ty = clamp(o.y != null ? o.y : H * rand(0.1, 0.36), 40, H * 0.82);
+    const y0 = H + 8;
+    const g = 42;
+    const dist = Math.max(60, y0 - ty);
+    let t;
+    if (fromClick) {
+      t = clamp(0.5 + (dist / Math.max(1, H)) * 0.5 + rand(0, 0.12), 0.45, 1.25);
+    } else {
+      t = rand(0.82, 1.22);
+    }
+    const vy0 = (ty - y0 - 0.5 * g * t * t) / t;
+    const vx0 = fromClick ? 0 : rand(-26, 26);
+    rockets.push({
+      x, y: y0, vx: vx0, vy: vy0, t, age: 0, g, emit: 0,
+      palette: o.palette || pickPalette(),
+      type: o.type || pickType(),
+      scale: o.scale || 1
+    });
+  }
+
+  const burstBtn = $('#burstBtn');
+  burstBtn.addEventListener('click', () => {
+    for (let k = 0; k < 3; k++) {
+      setTimeout(() => {
+        launch({ x: W * rand(0.2, 0.8), y: H * rand(0.14, 0.38), scale: rand(1.0, 1.2) });
+      }, k * 130);
+    }
+  });
+
+  /* ============================================================
+     交互：点击放烟花 / 空格试放
+     ============================================================ */
+  window.addEventListener('pointerdown', (e) => {
+    if (e.target && e.target.closest && e.target.closest('.ctrl, .back-btn')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    launch({ x: e.clientX, y: Math.min(e.clientY, H * 0.82) });
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !e.repeat && !(e.target && e.target.closest && e.target.closest('.ctrl, .back-btn'))) {
+      e.preventDefault();
+      launch({ x: W * rand(0.3, 0.7), y: H * rand(0.14, 0.34), type: 'chrys', palette: PAL.gold, scale: 1.1 });
+    }
+  });
+
+  /* ============================================================
+     主循环
+     ============================================================ */
+  let lastFrame = nowMs();
+  let lastSecKey = '';
+  let nextLaunch = 1.6;
+  let tenMode = false;
+  let lastTenShown = 0;
+
+  const viewCD = $('#countdown-view');
+  const tenNumEl = $('#tenNum');
+
+  function updateCountdown(ts) {
+    const rem = TARGET.getTime() - Date.now();
+    if (rem <= 0) {
+      setDigits('d', '00'); setDigits('h', '00'); setDigits('m', '00'); setDigits('s', '00');
+      digitsPrimed = true;
+      navigateTo('celebration.html');
+      return;
+    }
+
+    const totalSec = Math.ceil(rem / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const key = d + ':' + h + ':' + m + ':' + s;
+    if (key !== lastSecKey) {
+      lastSecKey = key;
+      setDigits('d', pad2(d));
+      setDigits('h', pad2(h));
+      setDigits('m', pad2(m));
+      setDigits('s', pad2(s));
+      digitsPrimed = true;
+    }
+
+    // 零点前的氛围烟花
+    if (ts / 1000 >= nextLaunch) {
+      launch({});
+      const gap = rem > 60000 ? rand(3.0, 5.2) : rem > 10000 ? rand(1.5, 2.6) : rand(0.95, 1.6);
+      nextLaunch = ts / 1000 + gap;
+    }
+
+    // 最后 10 秒：大数字读秒
+    if (rem <= 10000) {
+      const n = Math.ceil(rem / 1000);
+      if (!tenMode) {
+        tenMode = true;
+        viewCD.classList.add('ten-mode');
+      }
+      if (n !== lastTenShown) {
+        lastTenShown = n;
+        tenNumEl.textContent = n;
+        tenNumEl.classList.remove('beat');
+        void tenNumEl.offsetWidth;
+        tenNumEl.classList.add('beat');
+        if (n <= 5) launch({ x: W * rand(0.2, 0.8), y: H * rand(0.14, 0.32), scale: 1.1 });
+      }
+    }
+  }
+
+  function stepFireworks(dt) {
+    // 拖尾淡出
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.13)';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+
+    // 火箭
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.age += dt;
+      r.vy += r.g * dt;
+      r.x += r.vx * dt;
+      r.y += r.vy * dt;
+
+      // 尾迹
+      r.emit += dt * 78;
+      while (r.emit >= 1) {
+        r.emit -= 1;
+        const L = 0.3 + Math.random() * 0.35;
+        addP(P(
+          r.x + (Math.random() - 0.5) * 1.6, r.y + Math.random() * 3,
+          -r.vx * 0.05 + (Math.random() - 0.5) * 16,
+          -r.vy * 0.04 + (Math.random() - 0.5) * 16,
+          {
+            life: L, size: 1.2 + Math.random() * 1.1,
+            r: 255, g: 202 + ((Math.random() * 30) | 0), b: 132,
+            grav: 28, fr: 0.9, tw: 0
+          }
+        ));
+      }
+
+      // 头部辉光
+      const rsp = colorSprite(255, 234, 190);
+      ctx.globalAlpha = 0.6;
+      ctx.drawImage(rsp, r.x - 11, r.y - 11, 22, 22);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(rsp, r.x - 3.6, r.y - 3.6, 7.2, 7.2);
+
+      if (r.age >= r.t) {
+        explode(r.x, r.y, r.palette, r.type, r.scale);
+        rockets.splice(i, 1);
+      }
+    }
+
+    // 冲击波
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i];
+      g.age += dt;
+      const p = g.age / g.dur;
+      if (p >= 1) { rings.splice(i, 1); continue; }
+      const rad = g.max * (1 - Math.pow(1 - p, 3));
+      ctx.strokeStyle = 'rgba(255,226,172,' + ((1 - p) * 0.3).toFixed(3) + ')';
+      ctx.lineWidth = 0.6 + (1 - p) * 1.6;
+      ctx.beginPath(); ctx.arc(g.x, g.y, rad, 0, 6.283); ctx.stroke();
+    }
+
+    // 粒子
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += dt;
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles[i] = particles[particles.length - 1];
+        particles.pop();
+        continue;
+      }
+      const ox = p.x, oy = p.y;
+      p.vy += p.grav * dt;
+      const f = Math.pow(p.fr, dt * 60);
+      p.vx *= f; p.vy *= f;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+
+      if (p.y > H + 70 || p.x < -90 || p.x > W + 90) {
+        particles[i] = particles[particles.length - 1];
+        particles.pop();
+        continue;
+      }
+
+      const t = p.life / p.max;
+      let a = Math.pow(Math.min(1, t * 1.45), 0.85);
+      if (p.flick && t < 0.55) a *= (Math.random() < 0.45 ? 1 : 0.12);
+      if (p.tw) a *= 1 - p.tw * (0.5 + 0.5 * Math.sin(p.age * 34 + p.ph));
+      if (a <= 0.012) continue;
+
+      const rad = p.size * 3.4 * (0.6 + 0.4 * t);
+      ctx.globalAlpha = a;
+      ctx.drawImage(colorSprite(p.r, p.g, p.b), p.x - rad, p.y - rad, rad * 2, rad * 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(ts) {
+    const now = nowMs();
+    const dt = clamp((now - lastFrame) / 1000, 0.001, 0.05);
+    lastFrame = now;
+
+    updateCountdown(ts);
+    stepFireworks(dt);
+
+    requestAnimationFrame(frame);
+  }
+
+  /* ============================================================
+     启动
+     ============================================================ */
+  requestAnimationFrame((ts) => {
+    lastFrame = nowMs();
+    nextLaunch = ts / 1000 + 1.4;
+    frame(ts);
+  });
+
+})();
+</script>
+</body>
+</html>
